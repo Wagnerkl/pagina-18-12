@@ -51,7 +51,8 @@ h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;font-size:30px;font-si
 .vale[aria-pressed=true] b,.vale[aria-pressed=true] small{opacity:.4}
 @media (prefers-reduced-motion:reduce){.vale .st,.vale[aria-pressed=true] .st{transition:none}}
 .replay{background:var(--ink);color:#fff;border:0;text-align:center;margin-top:6px}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:focus-visible,.bonus:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bonus{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:19px;padding:16px 18px;border-radius:14px;background:var(--sun);color:var(--ink)}
 #snd{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 22px);right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(16,33,75,.6);color:#fff;font-size:18px;cursor:pointer}
 #snd:focus-visible{outline:3px solid #fff}
 @media (prefers-reduced-motion:reduce){.s.on{animation:none}}
@@ -98,7 +99,7 @@ function html(s){
  if(s.k=='x')return '<section class="s x c-'+s.bg+'"><h2 class="big">'+esc(s.t)+'</h2><p>'+esc(s.c)+'</p></section>';
  if(s.k=='l')return '<section class="s x c-sky letter"><h2>'+esc(s.t)+'</h2><p>'+esc(s.c).replace(/\n/g,'<br>')+'</p></section>';
  if(s.k=='r')return '<section class="s x c-sun rec"><h2>Receita do pão sírio do nosso amor</h2><ul>'+R.map(r=>'<li><span class="a">'+r[0]+'</span><span class="b">'+r[1]+'</span></li>').join('')+'</ul><p>Modo de preparo: misture sempre juntos. Rende uma vida inteira.</p></section>';
- return '<section class="s x c-pink"><h2>Vales do seu aniversário</h2><p>Toque para resgatar.</p>'+V.map(v=>'<button class="vale" aria-pressed="false"><span class="ic">🎟️</span><b>'+v+'</b><small>válido uma vez, sem prazo</small><i class="st">RESGATADO</i></button>').join('')+'<button class="replay">Rever do começo</button></section>';
+ return '<section class="s x c-pink"><h2>Vales do seu aniversário</h2><p>Toque para resgatar.</p>'+V.map(v=>'<button class="vale" aria-pressed="false"><span class="ic">🎟️</span><b>'+v+'</b><small>válido uma vez, sem prazo</small><i class="st">RESGATADO</i></button>').join('')+'<a class="bonus" href="jogo.html">Bônus: jogo da memória</a><button class="replay">Rever do começo</button></section>';
 }
 const st=document.getElementById('story'),bars=document.getElementById('bars'),box=document.getElementById('slides');
 box.innerHTML=S.map(html).join('');
