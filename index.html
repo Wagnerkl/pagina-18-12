@@ -40,9 +40,16 @@ h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;font-size:30px;font-si
 .rec .a{display:block;font-size:17px;opacity:.65;text-decoration:line-through}
 .rec .b{display:block;font-family:Caveat,cursive;font-weight:700;font-size:32px;line-height:1}
 .vale,.replay{font:inherit;text-align:left;width:100%;cursor:pointer;color:var(--ink);border-radius:14px;padding:16px 18px;font-size:19px;font-weight:800}
-.vale{background:#fff;border:2px dashed var(--ink)}
-.vale[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
-.vale[aria-pressed=true]::after{content:" · resgatado";font-weight:500}
+.vale{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px;border:0;padding:16px 18px 16px 52px;background:radial-gradient(circle 11px at 0 50%,var(--pink) 98%,transparent),radial-gradient(circle 11px at 100% 50%,var(--pink) 98%,transparent),#fff;transition:transform .15s}
+.vale:active{transform:scale(.98)}
+.vale::before{content:"";position:absolute;left:42px;top:12px;bottom:12px;border-left:2px dashed rgba(16,33,75,.3)}
+.vale .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:22px}
+.vale small{font-size:14px;font-weight:500;opacity:.7}
+.vale b,.vale small{transition:opacity .2s}
+.vale .st{position:absolute;right:12px;top:50%;font-style:normal;font-weight:800;font-size:17px;letter-spacing:.05em;color:var(--leaf);border:3px solid var(--leaf);border-radius:8px;padding:2px 10px;background:rgba(255,255,255,.85);opacity:0;pointer-events:none;transform:translateY(-50%) rotate(-10deg) scale(2)}
+.vale[aria-pressed=true] .st{opacity:1;transform:translateY(-50%) rotate(-10deg) scale(1);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+.vale[aria-pressed=true] b,.vale[aria-pressed=true] small{opacity:.4}
+@media (prefers-reduced-motion:reduce){.vale .st,.vale[aria-pressed=true] .st{transition:none}}
 .replay{background:var(--ink);color:#fff;border:0;text-align:center;margin-top:6px}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #snd{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 22px);right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(16,33,75,.6);color:#fff;font-size:18px;cursor:pointer}
@@ -77,8 +84,8 @@ const S=[
 {k:'p',i:4,t:'Prova de que deu certo',c:'O pão está na vasilha, lá no fundo.'},
 {k:'r',d:10000},
 {k:'l',t:'Ana Clara,',c:'Faz mais de um ano que a gente deixou de ser colegas de trabalho pra ser a pessoa preferida um do outro. Eu não tinha dinheiro pra te dar um presente, mas tinha as fotos, o código e muita vontade de te ver rindo.',d:11000},
-{k:'l',t:'Entre São Paulo e a praia',c:'Eu desço a serra pra Praia Grande, o Tito e a Cacau me recebem como se eu morasse aí, e você estuda Medicina com uma garra que me deixa orgulhoso. Cada ida e volta valeu a pena.',d:11000},
-{k:'l',t:'Feliz aniversário',c:'Que esse novo ano venha leve: com simulados bons, dias de descanso e muita praia. Se vier pesado, eu estou aqui pra carregar junto. Eu te amo.\n\n— Wagner',d:11000},
+{k:'l',t:'Entre São Paulo e a praia',c:'Eu desço a serra pra Praia Grande, o Tito e a Cacau me recebem como se eu morasse aí, e você corre atrás do sonho da Medicina, prova atrás de prova, com uma garra que me deixa orgulhoso. Cada ida e volta valeu a pena.',d:11000},
+{k:'l',t:'Feliz aniversário',c:'Que esse novo ano venha leve, com a aprovação que você merece e muita praia. Se vier pesado, eu estou aqui pra carregar junto. Eu te amo.\n\n— Wagner',d:11000},
 {k:'v',hold:1}
 ];
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -91,7 +98,7 @@ function html(s){
  if(s.k=='x')return '<section class="s x c-'+s.bg+'"><h2 class="big">'+esc(s.t)+'</h2><p>'+esc(s.c)+'</p></section>';
  if(s.k=='l')return '<section class="s x c-sky letter"><h2>'+esc(s.t)+'</h2><p>'+esc(s.c).replace(/\n/g,'<br>')+'</p></section>';
  if(s.k=='r')return '<section class="s x c-sun rec"><h2>Receita do pão sírio do nosso amor</h2><ul>'+R.map(r=>'<li><span class="a">'+r[0]+'</span><span class="b">'+r[1]+'</span></li>').join('')+'</ul><p>Modo de preparo: misture sempre juntos. Rende uma vida inteira.</p></section>';
- return '<section class="s x c-pink"><h2>Vales do seu aniversário</h2><p>Toque para resgatar.</p>'+V.map(v=>'<button class="vale" aria-pressed="false">'+v+'</button>').join('')+'<button class="replay">Rever do começo</button></section>';
+ return '<section class="s x c-pink"><h2>Vales do seu aniversário</h2><p>Toque para resgatar.</p>'+V.map(v=>'<button class="vale" aria-pressed="false"><span class="ic">🎟️</span><b>'+v+'</b><small>válido uma vez, sem prazo</small><i class="st">RESGATADO</i></button>').join('')+'<button class="replay">Rever do começo</button></section>';
 }
 const st=document.getElementById('story'),bars=document.getElementById('bars'),box=document.getElementById('slides');
 box.innerHTML=S.map(html).join('');
@@ -129,9 +136,19 @@ addEventListener('keydown',e=>{
  if(e.key=='ArrowRight'||e.key==' ')go(cur+1);
  if(e.key=='ArrowLeft')go(cur-1);
 });
+function burst(x,y){
+ const r=st.getBoundingClientRect(),E=['🎉','✨','💙','🩷','⭐'];
+ for(let i=0;i<14;i++){
+  const s=document.createElement('span');s.textContent=E[i%E.length];
+  s.style.cssText='position:absolute;z-index:7;pointer-events:none;font-size:22px;left:'+(x-r.left)+'px;top:'+(y-r.top)+'px';
+  st.appendChild(s);
+  const a=Math.random()*Math.PI*2,d=70+Math.random()*110;
+  s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d-40)+'px)) scale(.5) rotate('+(Math.random()*360)+'deg)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();
+ }
+}
 box.addEventListener('click',e=>{
  const b=e.target.closest('.vale');
- if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');
+ if(b){const p=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',p);if(p&&!calm)burst(e.clientX,e.clientY)}
  if(e.target.closest('.replay'))go(0);
 });
 /* Música: se existir "musica.mp3" na mesma pasta, toca ela; senão toca uma caixinha de música sintetizada */
