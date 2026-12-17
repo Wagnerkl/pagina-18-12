@@ -135,7 +135,7 @@ box.addEventListener('click',e=>{
  if(e.target.closest('.replay'))go(0);
 });
 /* Música: se existir "musica.mp3" na mesma pasta, toca ela; senão toca uma caixinha de música sintetizada */
-const bgm=new Audio('musica.mp3');bgm.loop=true;bgm.volume=.6;
+const bgm=new Audio('musica.mp3');bgm.loop=true;bgm.volume=.6;bgm.preload='auto';bgm.load();
 const snd=document.getElementById('snd');
 let ac=null,gain=null,started=false,on=true;
 function setSound(){
